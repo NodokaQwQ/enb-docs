@@ -1,0 +1,11 @@
+---
+import { sections } from '../../scripts/documents.mjs';
+---
+<nav class="doc-nav" aria-label="文档导航" data-pagefind-ignore>
+  {Object.entries(sections).map(([section, pages]) => <div>
+    <p>{section}</p>
+    <ul>{pages.map(([, slug, title]) => <li>
+      <a href={`/${slug}/`} aria-current={Astro.url.pathname === `/${slug}/` ? 'page' : undefined}>{title}</a>
+    </li>)}</ul>
+  </div>)}
+</nav>

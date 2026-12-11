@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+<BaseLayout>
+  <BaseHead slot="head" title="搜索文档" noindex />
+  <Header />
+  <main id="main" class="article standalone">
+    <h1>搜索文档</h1>
+    <div id="search"></div>
+    <noscript>搜索需要 JavaScript。你也可以<a href="/guide/">浏览文档索引</a>。</noscript>
+    <p id="search-error" hidden>搜索暂不可用，请<a href="/guide/">浏览文档索引</a>。</p>
+  </main>
+  <Footer />
+</BaseLayout>
+<script is:inline type="module">
+  try {
+    await import('/pagefind/pagefind-ui.js');
+    const stylesheet = document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = '/pagefind/pagefind-ui.css';
+    document.head.append(stylesheet);
+    new window.PagefindUI({
+      element: '#search',
+      showImages: false,
+      showSubResults: true,
+      translations: { placeholder: '搜索 ENB 文档…', clear_search: '清除', load_more: '加载更多' },
+    });
+  } catch {
+    document.querySelector('#search-error').hidden = false;
+  }
+</script>

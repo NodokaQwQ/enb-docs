@@ -1,0 +1,53 @@
+name: Check and refresh ENB documentation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: bash -n dist/install.sh
+
+  refresh:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: enb-docs-refresh
+    steps:
+      - name: Refresh Pages when ENB changes
+        env:
+          PAGES_URL: ${{ vars.PAGES_URL || 'https://enb.oproxy.world' }}
+          PAGES_DEPLOY_HOOK: ${{ secrets.PAGES_DEPLOY_HOOK }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$PAGES_DEPLOY_HOOK" ]]; then
+            echo '::error::Configure the Cloudflare Pages deploy hook in PAGES_DEPLOY_HOOK.'
+            exit 1
+          fi
+          revision=$(git ls-remote https://github.com/NodokaQwQ/EasyNetworkBuilder.git refs/heads/master | cut -f1)
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          deployed=$(curl --fail --silent --location --max-time 20 "${PAGES_URL%/}/source-revision.txt" || true)
+          if [[ "$revision" == "$deployed" && "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
+            echo "ENB revision $revision is already deployed."
+            exit 0
+          fi
+          curl --fail --silent --max-time 30 --output /dev/null --request POST "$PAGES_DEPLOY_HOOK"
+          echo "Requested a Cloudflare Pages build for ENB revision $revision."

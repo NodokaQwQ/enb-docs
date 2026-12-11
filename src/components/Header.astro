@@ -1,0 +1,42 @@
+---
+// Koi's floating navigation and responsive day/night banner.
+import { getImage } from 'astro:assets';
+import day from '../assets/header_day.jpg';
+import night from '../assets/header_night.webp';
+import { repository } from '../../scripts/documents.mjs';
+
+interface Props { home?: boolean }
+const { home = false } = Astro.props;
+const links = [
+  ['/deploy/', '部署指南'],
+  ['/guide/usage/', '使用指南'],
+  ['/releases/', '版本与更新'],
+];
+const images = await Promise.all([day, night].map((src) => getImage({ src, width: 1920, format: 'webp' })));
+---
+<a class="skip-link" href="#main">跳转到正文</a>
+<nav class="top-nav" aria-label="主导航" data-pagefind-ignore>
+  <a class="brand" href="/">
+    <img src="/brand/enb-logo.png" width="36" height="36" alt="" />
+    <span>ENB 文档</span>
+  </a>
+  <div class="desktop-links">
+    {links.map(([href, label]) => <a href={href}>{label}</a>)}
+    <a href={repository}>GitHub ↗</a>
+  </div>
+  <a class="search-link" href="/search/">搜索</a>
+  <details class="mobile-menu">
+    <summary>菜单</summary>
+    <div>
+      {links.map(([href, label]) => <a href={href}>{label}</a>)}
+      <a href={repository}>GitHub ↗</a>
+    </div>
+  </details>
+</nav>
+<header class:list={['banner', { 'banner-home': home }]} style={`--day: url('${images[0].src}'); --night: url('${images[1].src}')`} data-pagefind-ignore>
+  {home && <div class="banner-content">
+    <h1>Easy Network Builder</h1>
+    <p>自托管的服务器监控、代理节点管理与 EasyTier 虚拟内网运维面板。</p>
+    <a class="action" href="/deploy/">部署 ENB →</a>
+  </div>}
+</header>

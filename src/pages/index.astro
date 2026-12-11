@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import head from '../../public/releases/head-stable.json';
+import node from '../../public/releases/node-stable.json';
+
+const cards = [
+  { href: '/deploy/', title: '部署指南', description: '选择 systemd、原生程序或 Docker Compose，完成初始化。' },
+  { href: '/guide/usage/', title: '使用指南', description: '接入 Node，配置监控、订阅和服务器权限。' },
+  { href: '/deploy/easytier/', title: 'EasyTier 虚拟内网', description: '创建或导入网络，添加成员并配置 SSH 观测点。' },
+  { href: '/releases/', title: '版本与更新', description: '查看稳定版本、升级路径与发布说明。' },
+];
+---
+<BaseLayout>
+  <BaseHead slot="head" />
+  <Header home />
+  <main id="main" class="home">
+    <p class="version-row">
+      <span>当前稳定版</span>
+      <a href="/releases/head-stable.json">Head {head.releases[0].version}</a>
+      <a href="/releases/node-stable.json">Node {node.releases[0].version}</a>
+      <span>Linux / amd64</span>
+    </p>
+    <section aria-label="常用文档" class="cards">
+      {cards.map(({ href, title, description }) => <a class="card" href={href}>
+        <h2>{title} <span aria-hidden="true">↗</span></h2>
+        <p>{description}</p>
+      </a>)}
+    </section>
+    <section class="install-panel">
+      <div>
+        <h2>一键安装 Head</h2>
+        <p>Linux / amd64 · systemd · Python 3</p>
+        <a href="/deploy/#systemd-一键安装">查看安装步骤 →</a>
+      </div>
+      <pre><code>curl -fsSL https://enb.oproxy.world/install.sh | sudo bash</code></pre>
+    </section>
+    <a class="all-docs" href="/guide/">浏览全部文档 →</a>
+  </main>
+  <Footer />
+</BaseLayout>

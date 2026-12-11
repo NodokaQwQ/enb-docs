@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+<BaseLayout>
+  <BaseHead slot="head" title="页面未找到" noindex />
+  <Header />
+  <main id="main" class="article standalone">
+    <h1>页面未找到</h1>
+    <p><a href="/guide/">浏览文档索引</a> · <a href="/search/">搜索文档</a></p>
+  </main>
+  <Footer />
+</BaseLayout>

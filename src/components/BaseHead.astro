@@ -1,0 +1,21 @@
+---
+import '../styles/global.css';
+import '../styles/docs.css';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+interface Props { title?: string; noindex?: boolean }
+const { title, noindex } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE_TITLE}` : 'ENB · Easy Network Builder 文档';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="icon" type="image/png" href="/brand/enb-logo.png" />
+<link rel="canonical" href={canonical} />
+<title>{pageTitle}</title>
+<meta name="description" content={SITE_DESCRIPTION} />
+<meta property="og:title" content={pageTitle} />
+<meta property="og:description" content={SITE_DESCRIPTION} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={new URL('/brand/github-social-preview.png', Astro.site)} />
+{noindex && <meta name="robots" content="noindex" />}

@@ -1,0 +1,47 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import DocNav from '../components/DocNav.astro';
+import MarkdownBody from '../components/MarkdownBody.astro';
+import { repository } from '../../scripts/documents.mjs';
+
+export async function getStaticPaths() {
+  return (await getCollection('docs')).map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+
+interface Props { entry: CollectionEntry<'docs'> }
+const { entry } = Astro.props;
+const { title, section, source } = entry.data;
+const { Content, headings } = await render(entry);
+const toc = headings.filter(({ depth }) => depth === 2 || depth === 3);
+---
+<BaseLayout>
+  <BaseHead slot="head" title={title} />
+  <Header />
+  <div class="docs-grid">
+    <aside class="desktop-sidebar"><DocNav /></aside>
+    <main id="main" class="article" data-pagefind-body>
+      <details class="mobile-sidebar" data-pagefind-ignore>
+        <summary>文档导航</summary>
+        <DocNav />
+      </details>
+      <p class="category" data-pagefind-ignore>{section}</p>
+      <h1 data-pagefind-meta="title">{title}</h1>
+      {toc.length > 0 && <details class="mobile-toc" data-pagefind-ignore>
+        <summary>本页目录</summary>
+        <ul>{toc.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ul>
+      </details>}
+      <MarkdownBody><Content /></MarkdownBody>
+      <div class="source" data-pagefind-ignore><a href={`${repository}/edit/master/${source}`}>在 GitHub 编辑此页 ↗</a></div>
+    </main>
+    {toc.length > 0 && <aside class="desktop-toc" aria-label="本页目录" data-pagefind-ignore>
+      <p>本页目录</p>
+      <ul>{toc.map((heading) => <li class:list={{ nested: heading.depth === 3 }}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ul>
+    </aside>}
+  </div>
+  <Footer />
+</BaseLayout>
