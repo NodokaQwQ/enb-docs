@@ -14,9 +14,9 @@ ENB_SOURCE=../EasyNetworkBuilder npm run dev
 
 ## Cloudflare Pages
 
-Actions 构建静态站点并通过 Wrangler 上传到 Cloudflare Pages。项目名称为 `enb-docs`，生产分支为 `main`，自定义域名为 `enb.oproxy.world`。
+Actions 构建静态站点并通过 Wrangler 上传到 Cloudflare Pages。项目名称为 `easy-network-builder-docs`，生产分支为 `main`，自定义域名为 `enb.oproxy.world`。
 
-在仓库的 Actions 设置添加 `CLOUDFLARE_ACCOUNT_ID` 变量和具备 Cloudflare Pages 编辑权限的 `CLOUDFLARE_API_TOKEN` Secret。首次部署可手动运行工作流并启用 `create_project`。Actions 每半小时比较 ENB 的源版本与已部署版本，发现更新后重新发布。也可手动运行工作流立即更新。仓库变量 `PAGES_URL` 可覆盖版本检查地址，默认使用 `https://enb-docs.pages.dev`。
+在仓库的 Actions 设置添加 `CLOUDFLARE_ACCOUNT_ID` 变量和具备 Cloudflare Pages 编辑权限的 `CLOUDFLARE_API_TOKEN` Secret。首次部署可手动运行工作流并启用 `create_project`。Actions 每半小时比较 ENB 的源版本与已部署版本，发现更新后重新发布。也可手动运行工作流立即更新。仓库变量 `PAGES_URL` 可覆盖版本检查地址，默认使用 `https://easy-network-builder-docs.pages.dev`。
 
 构建会检查站内链接、锚点与搜索索引，并原样发布 ENB 的 `/install.sh`。
 
