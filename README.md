@@ -14,16 +14,9 @@ ENB_SOURCE=../EasyNetworkBuilder npm run dev
 
 ## Cloudflare Pages
 
-Pages 项目使用 GitHub 集成及以下构建配置。
+Actions 构建静态站点并通过 Wrangler 上传到 Cloudflare Pages。项目名称为 `enb-docs`，生产分支为 `main`，自定义域名为 `enb.oproxy.world`。
 
-| 设置 | 值 |
-| --- | --- |
-| 生产分支 | `main` |
-| 构建命令 | `npm run build` |
-| 输出目录 | `dist` |
-| 自定义域名 | `enb.oproxy.world` |
-
-将 Pages 生产分支的 Deploy Hook 保存为本仓库的 Actions secret `PAGES_DEPLOY_HOOK`。Actions 每半小时比较 ENB 的源版本与已部署版本，发现更新时触发 Pages 构建。也可手动运行工作流触发构建。仓库变量 `PAGES_URL` 可指定用于检查部署版本的地址，默认使用正式域名。
+在仓库的 Actions 设置添加 `CLOUDFLARE_ACCOUNT_ID` 变量和具备 Cloudflare Pages 编辑权限的 `CLOUDFLARE_API_TOKEN` Secret。首次部署可手动运行工作流并启用 `create_project`。Actions 每半小时比较 ENB 的源版本与已部署版本，发现更新后重新发布。也可手动运行工作流立即更新。仓库变量 `PAGES_URL` 可覆盖版本检查地址，默认使用 `https://enb-docs.pages.dev`。
 
 构建会检查站内链接、锚点与搜索索引，并原样发布 ENB 的 `/install.sh`。
 

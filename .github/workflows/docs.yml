@@ -1,4 +1,4 @@
-name: Check and refresh ENB documentation
+name: Build and publish ENB documentation
 
 on:
   push:
@@ -7,47 +7,54 @@ on:
   schedule:
     - cron: '17,47 * * * *'
   workflow_dispatch:
+    inputs:
+      create_project:
+        description: Create the Pages project for its first deployment
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
-  check:
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
+  build:
     runs-on: ubuntu-latest
+    concurrency: enb-docs-${{ github.ref }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
-          cache: npm
-      - run: npm ci
-      - run: npm run check
-      - run: npm run build
-      - run: bash -n dist/install.sh
-
-  refresh:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    concurrency: enb-docs-refresh
-    steps:
-      - name: Refresh Pages when ENB changes
+      - name: Check for ENB updates
+        id: source
+        if: github.event_name == 'schedule'
         env:
-          PAGES_URL: ${{ vars.PAGES_URL || 'https://enb.oproxy.world' }}
-          PAGES_DEPLOY_HOOK: ${{ secrets.PAGES_DEPLOY_HOOK }}
+          PAGES_URL: ${{ vars.PAGES_URL || 'https://enb-docs.pages.dev' }}
         run: |
           set -euo pipefail
-          if [[ -z "$PAGES_DEPLOY_HOOK" ]]; then
-            echo '::error::Configure the Cloudflare Pages deploy hook in PAGES_DEPLOY_HOOK.'
-            exit 1
-          fi
           revision=$(git ls-remote https://github.com/NodokaQwQ/EasyNetworkBuilder.git refs/heads/master | cut -f1)
           [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
           deployed=$(curl --fail --silent --location --max-time 20 "${PAGES_URL%/}/source-revision.txt" || true)
-          if [[ "$revision" == "$deployed" && "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
-            echo "ENB revision $revision is already deployed."
-            exit 0
+          if [[ "$revision" == "$deployed" ]]; then echo 'unchanged=true' >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.source.outputs.unchanged != 'true'
+      - uses: actions/setup-node@v4
+        if: steps.source.outputs.unchanged != 'true'
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - if: steps.source.outputs.unchanged != 'true'
+        run: |
+          npm ci
+          npm run check
+          npm run build
+          bash -n dist/install.sh
+      - name: Publish to Cloudflare Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && steps.source.outputs.unchanged != 'true' && vars.CLOUDFLARE_ACCOUNT_ID != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CREATE_PROJECT: ${{ inputs.create_project }}
+          PAGES_PROJECT: enb-docs
+        run: |
+          set -euo pipefail
+          if [[ "$CREATE_PROJECT" == 'true' ]]; then
+            npx --yes wrangler@4.173.1 pages project create "$PAGES_PROJECT" --production-branch main
           fi
-          curl --fail --silent --max-time 30 --output /dev/null --request POST "$PAGES_DEPLOY_HOOK"
-          echo "Requested a Cloudflare Pages build for ENB revision $revision."
+          npx --yes wrangler@4.173.1 pages deploy dist --project-name "$PAGES_PROJECT" --branch main
